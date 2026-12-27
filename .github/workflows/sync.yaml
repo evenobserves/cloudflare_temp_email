@@ -10,7 +10,6 @@ jobs:
     name: Sync latest commits from upstream repo
     runs-on: ubuntu-latest
     if: ${{ github.event.repository.fork }}
-
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,5 +20,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch https://github.com/dreamhunter2333/cloudflare_temp_email.git main
-          git merge --no-edit FETCH_HEAD
+          if ! git merge --no-edit FETCH_HEAD; then
+            git checkout --ours .github/workflows/
+            git add .github/workflows/
+            git commit --no-edit
+          fi
           git push origin HEAD:main
