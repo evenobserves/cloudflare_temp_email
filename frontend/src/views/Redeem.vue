@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import { computed, onMounted, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -23,7 +24,6 @@ import { getRouterPathWithLang } from '../utils'
 
 const router = useRouter()
 const message = useMessage()
-const notification = useNotification()
 const { locale, t } = useScopedI18n('views.Redeem')
 const {
     jwt,
@@ -168,7 +168,7 @@ watch(() => settings.value.address, (address) => {
 
 const loadContext = async () => {
     if (!openSettings.value.fetched) {
-        await api.getOpenSettings(message, notification)
+        await api.getOpenSettings(message)
     }
     if (!openSettings.value.enableRedeemCode) {
         await router.replace(getRouterPathWithLang('/', locale.value))
@@ -571,20 +571,12 @@ onMounted(loadContext)
                                 </div>
 
                                 <div v-if="canUseRandomSubdomain" class="tw:space-y-2">
-                                    <div class="tw:space-y-1.5">
-                                        <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                                            <input v-model="subdomainMode" :name="redeemSubdomainName" type="radio" value="normal" class="tw:accent-brand tw:cursor-pointer" />
-                                            <span>{{ t('normalDomain') }}</span>
-                                        </label>
-                                        <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                                            <input v-model="subdomainMode" :name="redeemSubdomainName" type="radio" value="random" class="tw:accent-brand tw:cursor-pointer" />
-                                            <span>{{ t('randomSubdomain') }}</span>
-                                        </label>
-                                        <label class="tw:flex tw:items-center tw:gap-2 tw:cursor-pointer tw:text-sm tw:text-foreground">
-                                            <input v-model="subdomainMode" :name="redeemSubdomainName" type="radio" value="custom" class="tw:accent-brand tw:cursor-pointer" />
-                                            <span>{{ t('customSubdomain') }}</span>
-                                        </label>
-                                    </div>
+                                    <UiChoiceRow v-model="subdomainMode" :name="redeemSubdomainName" hide-label
+                                        :label="t('targetAddress')" :options="[
+                                            { value: 'normal', label: t('normalDomain') },
+                                            { value: 'random', label: t('randomSubdomain') },
+                                            { value: 'custom', label: t('customSubdomain') },
+                                        ]" />
                                     <div v-if="subdomainMode === 'custom'" class="tw:flex tw:items-stretch tw:pt-1">
                                         <UiInput v-model="customSubdomain" class="tw:min-w-0 tw:flex-1 tw:rounded-e-none" />
                                         <span

@@ -19,6 +19,12 @@
 
 ### Funzionalità
 
+- feat: |UI| Completa la migrazione e il restyling moderno di tutte le viste della Console di Amministrazione (Utenti, Impostazioni, OAuth2, Ruoli, Impostazioni globali, Codici riscatto, Config Worker, Telegram, Webhook, Estrazione IA, Blacklist IP, Database, Manutenzione, Creazione/Blocco, Composizione, Statistiche e menu mobile) con componenti proprietari senza tag Naive UI.
+- feat: |Interfaccia| Apri Aspetto dalla barra superiore o dal menu mobile. Il pulsante del tema alterna le modalità automatica, chiara e scura. Sul desktop, il pulsante mostra la modalità selezionata.
+- feat: |Interfaccia| Modernizzato il layout della Console di Amministrazione con barra laterale raggruppata su desktop e menu mobile, rinnovando Statistiche, Caselle, Creazione/Creazione in blocco, Email/Inviate/Scrivi e Controllo accesso mittenti con schede, dialoghi e barre di ricerca adattati al tema.
+- feat: |UI| Modernizzazione delle pagine del Centro utente (Gestione indirizzi, Posta/Inviati/Composizione utente, Impostazioni e dialoghi Passkey, Associa indirizzo e callback OAuth2) con card, dialoghi e barre di ricerca coerenti con il tema.
+- feat: |UI| Modernizzazione delle pagine della casella principale (Composizione email, Impostazioni casella, Web Push, Risposta automatica, Allegati S3, Indirizzi locali e Modalità semplice) con card, dialoghi e controlli coerenti con il tema.
+- feat: |UI| Modernizzazione dei componenti principali di posta (Posta in arrivo, Inviati, riepilogo, lettore e selettore indirizzi) con barre degli strumenti, pannelli divisi e finestre di dialogo coerenti con il tema.
 - feat: |UI| Rinnova le viste di ingresso (Accesso, Barra indirizzi, Riscatto e Info) con card adattate al tema, spaziatura più pulita e modali responsive.
 - feat: |UI| Rinnova la barra superiore, il piè di pagina e la struttura con intestazione fissa, cambio rapido del tema e drawer a schermo intero su mobile con selettore tema a tre stati.
 - feat: |UI| Aggiunge le tre modalità tema (Automatico, Chiaro, Scuro) e 5 temi predefiniti chiari e scuri nelle impostazioni Aspetto.
@@ -38,6 +44,29 @@
 
 ### Correzioni di bug
 
+- fix: |Frontend| Nascondere le pubblicità laterali sotto i 1200 px e mostrare gli avvisi scorrevoli sui tablet, fino a sei righe.
+- fix: |Frontend| Nascondere gli annunci laterali nel pannello di amministrazione quando la finestra è larga meno di 1440 px per lasciare più spazio alle tabelle.
+- fix: |Frontend| I risultati e la paginazione dei permessi di invio seguono l’ultima ricerca confermata. Su dispositivi mobili il menu delle azioni si apre al primo tocco.
+- fix: |Frontend| Allineare l’icona e il pulsante di chiusura dell’avviso alla prima riga di testo.
+- fix: |Frontend| Mantiene visibili gli stati dei permessi di invio e azzera il totale se la ricerca non restituisce risultati.
+- fix: |Frontend| Mostrare le autorizzazioni di invio revocate con un badge grigio nel pannello di amministrazione.
+- fix: |Frontend| Il titolo e il pulsante per comprimere la barra laterale restano visibili durante lo scorrimento del menu di amministrazione su desktop.
+- fix: |Frontend| Se lo spazio nella barra superiore su desktop è limitato, nascondere prima le etichette di stato e lingua e per ultime quelle della navigazione principale.
+- fix: |Frontend| Il messaggio selezionato non copre più la barra di navigazione durante lo scorrimento.
+- fix: |Frontend| Adattare i controlli a scelta singola allo spazio disponibile ed evitare che il filtro della posta vada a capo troppo presto e che la barra laterale si sposti al cambio di menu nel pannello di amministrazione.
+- fix: |Frontend| Rendere interamente visibile il pulsante Applica nel selettore di date delle statistiche di amministrazione sugli schermi bassi.
+- fix: |Frontend| Evitare che le prime lingue dell’elenco vengano tagliate nel menu su dispositivi mobili.
+- fix: |Frontend| Sui dispositivi mobili, aprire i messaggi ricevuti e inviati subito sotto la barra superiore del sito.
+- fix: |Frontend| Evitare che il badge della console di amministrazione venga tagliato sugli schermi stretti.
+- fix: |Frontend| Tradurre i nomi dei temi, sostituire la scheda Informazioni duplicata con la pagina di supporto e reindirizzare `/admin` a `/admin-portal` per evitare conflitti con le API.
+- fix: |Frontend| Evitare che i numeri di pagina vengano tagliati al ridimensionamento e invertire le frecce di navigazione nei layout da destra a sinistra.
+- fix: |Frontend| Consentire lo scorrimento della pagina sui grafici delle statistiche di amministrazione mantenendo lo zoom con Ctrl + rotellina.
+- fix: |Frontend| Fissare le frecce di paginazione su una sola riga, usare tutta la larghezza sotto l’icona degli avvisi e rimuovere il pulsante mobile per tornare in alto.
+- fix: |Email| Gli elementi vuoti e gli spazi intorno alle virgole in `BLACK_LIST` vengono ignorati. Una virgola finale non blocca più tutta la posta in arrivo.
+- fix: |Frontend| Mostrare i dettagli e le azioni delle passkey senza scorrimento orizzontale sugli schermi stretti.
+- fix: |Frontend| Su schermi stretti, mostrare i titoli lunghi delle finestre di dialogo su più righe senza troncarli.
+- fix: |Frontend| Segnalare le cartelle vuote e mostrare per intero la scheda delle impostazioni della casella anche su schermi da 320 px. Rimuovere le caselle eliminate dall’elenco locale.
+- fix: |Frontend| Mostrare il nome della casella e il dominio sulla stessa riga se c’è spazio, centrare Turnstile e spostare il pulsante di aggiornamento in alto a destra.
 - fix: |Frontend| Tornare al modulo di accesso quando non è più possibile creare una casella e mantenere la selezione da tastiera al passaggio del mouse sulle opzioni disabilitate.
 - fix: |Frontend| Mantenere l’URL di destinazione quando si riprova a caricare una pagina dopo un errore di caricamento differito.
 - fix: |Frontend| Ritentare il caricamento del foglio di stile principale fino a tre volte senza ricaricare la pagina.
@@ -48,7 +77,7 @@
 - fix: |Telegram| Quando un utente blocca o sblocca il bot, il cambio di stato viene confermato senza inviare messaggi, evitando errori e nuovi tentativi di consegna del webhook.
 - fix: |Inoltro di posta| Se una destinazione di `FORWARD_ADDRESS_LIST` non riesce (ad esempio perché non è verificata), l’inoltro prosegue verso gli altri indirizzi.
 - fix: |Frontend| Il menu delle lingue resta accessibile quando è visibile un avviso del sito.
-- fix: |Frontend| Gli avvisi del sito con l’icona del megafono grigio appaiono in basso sui telefoni e in alto a destra su tablet e computer.
+- fix: |Frontend| Gli avvisi del sito con l’icona del megafono grigio appaiono in basso se la finestra è più stretta di 768 px e in alto a destra da 768 px in su.
 - fix: |Frontend| I testi dei link e gli URL lunghi estratti dall’IA vanno a capo nella vista mobile dei messaggi.
 - fix: |Frontend| Se un modulo del frontend non si carica dopo la distribuzione, il caricamento viene ritentato dopo 1, 3 e 8 secondi dal primo errore, al massimo tre volte al minuto.
 - fix: |Frontend| Cloudflare Pages restituisce HTTP 404 per i file mancanti in `/assets/`.

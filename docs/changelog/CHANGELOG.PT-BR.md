@@ -19,6 +19,12 @@
 
 ### Novos recursos
 
+- feat: |UI| Conclui a migração e reformulação moderna de todas as telas do Painel Administrativo (Usuários, Configurações, OAuth2, Papéis, Configurações Globais, Códigos de Resgate, Worker Config, Telegram, Webhook, Extração IA, Lista Negra IP, Banco de Dados, Manutenção, Criação/Lote, Escrever, Estatísticas e Menu Móvel) com componentes próprios sem tags Naive UI.
+- feat: |Interface| Abra a página Aparência pela barra superior ou pelo menu do celular. O botão de tema alterna entre os modos automático, claro e escuro. No computador, o botão mostra o modo selecionado.
+- feat: |Interface| Modernização do layout do Painel Administrativo com barra lateral agrupada no desktop e menu móvel, atualizando Estatísticas, Caixas de Entrada, Criação/Criação em lote, E-mails/Enviados/Escrever e Controle de Acesso de Remetentes com cartões, diálogos e barras de pesquisa adaptados ao tema.
+- feat: |UI| Modernização das páginas do Centro do Usuário (Gerenciamento de endereços, Caixa/Enviados/Compor do usuário, Configurações e diálogos Passkey, Vincular endereço e callback OAuth2) com cartões, diálogos e barras de busca adaptados ao tema.
+- feat: |UI| Modernização das páginas da caixa postal (Compor e-mail, Configurações da caixa, Web Push, Resposta automática, Anexos S3, Endereços locais e Modo simples) com cartões, diálogos e controles adaptados ao tema.
+- feat: |UI| Modernização dos componentes principais de e-mail (Caixa de entrada, Enviados, resumo, leitor e seletor de endereços) com barras de ferramentas, painéis divididos e diálogos adaptados ao tema.
 - feat: |UI| Atualiza as telas de entrada (Login, Barra de endereço, Resgate e Sobre) com cartões adaptados ao tema, espaçamento aprimorado e modais responsivos.
 - feat: |UI| Atualiza a barra superior, o rodapé e a estrutura da página com cabeçalho fixo, alternância rápida de tema e gaveta em tela cheia no celular com seletor de tema em três estados.
 - feat: |UI| Adiciona os modos de tema Automático, Claro e Escuro com 5 predefinições integradas claras e escuras nas configurações de Aparência.
@@ -38,6 +44,29 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Ocultar anúncios laterais abaixo de 1200 px e exibir avisos em tablets com até seis linhas e rolagem.
+- fix: |Frontend| Ocultar os anúncios laterais no painel de administração em janelas com menos de 1440 px de largura para dar mais espaço às tabelas.
+- fix: |Frontend| Os resultados e a paginação das permissões de envio seguem a última pesquisa enviada. No celular, o menu de ações abre no primeiro toque.
+- fix: |Frontend| Alinhar o ícone e o botão de fechar do aviso com a primeira linha do texto.
+- fix: |Frontend| Mantém visíveis os estados das permissões de envio e zera o total quando a pesquisa não encontra endereços.
+- fix: |Frontend| Exibir as permissões de envio revogadas com um selo cinza no painel de administração.
+- fix: |Frontend| O título e o botão de recolher a barra lateral permanecem visíveis ao rolar o menu de administração no computador.
+- fix: |Frontend| Quando faltar espaço no cabeçalho do desktop, ocultar primeiro os rótulos de status e idioma e por último os da navegação principal.
+- fix: |Frontend| A mensagem selecionada não cobre mais a barra de navegação ao rolar a página.
+- fix: |Frontend| Adaptar os controles de escolha única à largura disponível e evitar que o filtro de e-mails quebre a linha antes do necessário e que a barra lateral se mova ao trocar de menu no painel de administração.
+- fix: |Frontend| Manter o botão Aplicar totalmente acessível no seletor de datas das estatísticas administrativas em telas de pouca altura.
+- fix: |Frontend| Evitar que as primeiras opções de idioma fiquem cortadas no menu em dispositivos móveis.
+- fix: |Frontend| Abrir as mensagens recebidas e enviadas logo abaixo da barra superior do site em dispositivos móveis.
+- fix: |Frontend| Evitar que o selo do painel administrativo seja cortado em telas estreitas.
+- fix: |Frontend| Traduzir os nomes dos temas, substituir a aba Sobre duplicada pela página de suporte e redirecionar `/admin` para `/admin-portal` para evitar conflitos com a API.
+- fix: |Frontend| Evitar o corte dos números de página ao redimensionar a janela e inverter as setas de paginação em layouts da direita para a esquerda.
+- fix: |Frontend| Permitir a rolagem da página sobre os gráficos de estatísticas do painel administrativo, mantendo o zoom com Ctrl + roda do mouse.
+- fix: |Frontend| Fixar as setas de paginação em uma única linha, usar toda a largura abaixo do ícone de avisos e remover o botão flutuante de voltar ao topo.
+- fix: |E-mail| Itens vazios e espaços em volta das vírgulas em `BLACK_LIST` são ignorados. Uma vírgula no final não bloqueia mais todos os e-mails recebidos.
+- fix: |Frontend| Exibir os detalhes e as ações das chaves de acesso sem rolagem horizontal em telas estreitas.
+- fix: |Frontend| Exibir títulos longos de caixas de diálogo em várias linhas sem cortá-los em telas estreitas.
+- fix: |Frontend| Indicar pastas vazias e mostrar a aba completa de configurações da caixa de e-mail mesmo em telas de 320 px. Remover as caixas excluídas da lista local.
+- fix: |Frontend| Exibir o nome da caixa de e-mail e o domínio na mesma linha quando houver espaço, centralizar o Turnstile e mover o botão de atualização para o canto superior direito.
 - fix: |Frontend| Voltar ao formulário de login quando não for mais possível criar uma caixa de e-mail e manter a seleção do teclado ao passar o cursor sobre opções desativadas.
 - fix: |Frontend| Manter a URL de destino ao tentar novamente após uma falha no carregamento sob demanda de uma página.
 - fix: |Frontend| Tentar carregar a folha de estilos principal novamente até três vezes sem recarregar a página.
@@ -48,7 +77,7 @@
 - fix: |Telegram| Ao bloquear ou desbloquear o bot, a mudança de status é confirmada sem enviar mensagens ao usuário, evitando erros e novas tentativas de entrega do webhook.
 - fix: |Reenvio de E-mails| Se um destino de `FORWARD_ADDRESS_LIST` falhar (por exemplo, por não estar verificado), o reenvio continua para os demais endereços.
 - fix: |Frontend| Evita que o aviso do site cubra o menu de idiomas.
-- fix: |Frontend| Os avisos do site com ícone de megafone cinza aparecem na parte inferior em celulares e no canto superior direito em tablets e computadores.
+- fix: |Frontend| Os avisos do site com ícone de megafone cinza aparecem na parte inferior em janelas com menos de 768 px de largura e no canto superior direito a partir de 768 px.
 - fix: |Frontend| Os textos de links e URLs longos extraídos pela IA agora ocupam várias linhas na leitura de e-mails no celular.
 - fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, o carregamento será repetido 1, 3 e 8 segundos após a primeira falha, no máximo três vezes por minuto.
 - fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.

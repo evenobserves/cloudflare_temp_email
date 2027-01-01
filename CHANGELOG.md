@@ -19,6 +19,12 @@
 
 ### Features
 
+- feat: |UI| Complete migration and modern redesign of all Admin Console views (Users, Settings, OAuth2, Role Config, Global Mailbox Settings, Redeem Codes, Worker Config, Telegram, Webhook, AI Extract, IP Blacklist, Database, Maintenance, Create/Batch Create, Compose, Statistics, Sender Access, and Mobile Drawer) using self-owned UI components with zero Naive UI tags.
+- feat: |UI| Open Appearance from the header or mobile menu. Click the theme button to cycle through Auto, Light and Dark. The desktop button shows the selected mode.
+- feat: |UI| Modernize Admin Console layout with a grouped desktop sidebar and mobile drawer, and refresh Statistics, Mailboxes, Create/Batch Create, Admin Mail/Sent/Compose, and Sender Access pages with theme-aware cards, dialogs, and search toolbars.
+- feat: |UI| Modernize User Center pages (Address Management, User Inbox/Sent/Compose, User Settings & Passkey dialogs, Bind Address, and OAuth2 callback) with theme-aware cards, dialogs, and search toolbars.
+- feat: |UI| Modernize index mailbox pages (Send Mail composer, Mailbox Settings, Web Push, Auto Reply, S3 Attachments, Local Addresses, and Simple Mode) with theme-aware cards, dialogs, switches, and unified controls.
+- feat: |UI| Modernize core mail components (MailBox, SendBox, MailSummary, MailContentRenderer, AddressSelect) with theme-aware toolbars, split panes, dialogs, and brand-accented selection states.
 - feat: |UI| Refresh entry views (Login, Address Bar, Redeem, About) with theme-aware cards, cleaner spacing, and responsive modals.
 - feat: |UI| Refresh top navigation bar, footer, and page shell with sticky header, quick theme toggle, and fullscreen mobile drawer with tri-state theme switcher.
 - feat: |UI| Add Auto/Light/Dark theme modes with 5 built-in light and dark presets in Appearance settings.
@@ -38,6 +44,29 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Hide side ads below 1200px and show up to six lines of scrollable announcements on tablets.
+- fix: |Frontend| Hide side ads in the admin portal below 1440px to give tables more room.
+- fix: |Frontend| Keep sender access results and pagination in sync with the latest submitted search and open mobile row actions on the first tap.
+- fix: |Frontend| Align the announcement icon and close button with the first line of text.
+- fix: |Frontend| Keep sender access statuses visible and reset the total when a search finds no addresses.
+- fix: |Frontend| Show revoked sending permissions with a neutral badge in the admin panel.
+- fix: |Frontend| Keep the admin sidebar title and toggle visible while scrolling the desktop menu.
+- fix: |Frontend| Collapse status and language labels before the main navigation on narrow desktop headers.
+- fix: |Frontend| Keep the selected email behind the navigation bar while scrolling.
+- fix: |Frontend| Adapt single-choice controls to the available width and prevent early wrapping of the admin mail filter and sidebar shifts when switching menus.
+- fix: |Frontend| Keep the Apply button fully reachable in the admin statistics date picker on short screens.
+- fix: |Frontend| Keep the language menu within the mobile drawer so every language is reachable.
+- fix: |Frontend| Open messages in Inbox and Sent directly below the site header on mobile.
+- fix: |Frontend| Keep the Admin Console badge fully visible on narrow screens.
+- fix: |Frontend| Localize theme names, replace the duplicate About tab with About & Support, and redirect `/admin` to `/admin-portal` to avoid API routing conflicts.
+- fix: |Frontend| Keep page numbers fully visible when resizing and mirror pagination arrows in right-to-left layouts.
+- fix: |Frontend| Allow page scrolling over admin statistics charts while keeping Ctrl+wheel zoom.
+- fix: |Frontend| Keep pagination arrows fixed on a single row, let announcements use the full card width below the icon, and remove the floating back-to-top button.
+- fix: |Email| Ignore empty items and spaces around commas in `BLACK_LIST`. A trailing comma no longer blocks every incoming mail.
+- fix: |Frontend| Keep passkey details and actions visible on narrow screens.
+- fix: |Frontend| Wrap long dialog titles instead of truncating them on narrow screens.
+- fix: |Frontend| Show empty folders and keep Mailbox Settings visible even on 320px screens. Remove deleted mailboxes from the local list.
+- fix: |Frontend| Keep the mailbox name and domain together when space allows, center Turnstile and move Refresh to the top right.
 - fix: |Frontend| Return to sign-in when mailbox creation becomes unavailable and keep keyboard selection when hovering over disabled options.
 - fix: |Frontend| Keep the destination URL when retrying a failed lazy-loaded page.
 - fix: |Frontend| Retry loading the main stylesheet up to three times without reloading the page.
@@ -48,7 +77,7 @@
 - fix: |Telegram| Acknowledge bot status updates without replying when users block or unblock the bot, preventing failed webhook deliveries and retries.
 - fix: |Mail Forwarding| Keep forwarding to the remaining `FORWARD_ADDRESS_LIST` addresses when one destination fails, for example because it is not verified.
 - fix: |Frontend| Keep the language menu accessible while a site announcement is open.
-- fix: |Frontend| Show site announcements with a muted megaphone at the bottom on phones and at the top right on tablets and desktops.
+- fix: |Frontend| Site announcements use a muted megaphone icon and appear at the bottom below 768px, or at the top right from 768px.
 - fix: |Frontend| Wrap long AI-extracted link labels and URLs in the mobile mail reader.
 - fix: |Frontend| If a frontend module fails to load after deployment, retry after 1, 3 and 8 seconds, up to three times per minute.
 - fix: |Frontend| Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.

@@ -1,14 +1,18 @@
 <script setup lang="ts">
+import UiChoiceRow from '@/components/ui/UiChoiceRow.vue'
 import '@wangeditor/editor/dist/css/style.css'
 import type { IDomEditor } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { SendRound } from '@vicons/material'
+import { Send } from '@lucide/vue'
 import AdminContact from '../common/AdminContact.vue'
 import MailTemplates from '../../components/MailTemplates.vue'
 import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
+import UiAlert from '@/components/ui/UiAlert.vue'
+import UiBadge from '@/components/ui/UiBadge.vue'
+import UiButton from '@/components/ui/UiButton.vue'
 
 import { useGlobalState } from '../../store'
 import { decodeAddressToken } from '../../utils/local-address-cache'
@@ -29,7 +33,6 @@ const router = useRouter()
 const isPreview = ref(false)
 const editorRef = shallowRef<IDomEditor | undefined>()
 const sending = ref(false)
-
 
 const {
     settings, sendMailModel, indexTab, userSettings, userJwt, jwt,
@@ -231,49 +234,51 @@ onMounted(async () => {
 
 <template>
     <div class="composer-page" v-if="settings.address">
-        <n-card class="composer-card" :bordered="false" embedded>
-            <template #header>
+        <div class="composer-card tw:box-border tw:rounded-xl tw:border tw:border-border tw:bg-card tw:p-4 tw:sm:p-6 tw:shadow-xs">
+            <div class="tw:mb-5 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-border tw:pb-4">
                 <div class="composer-title">
-                    <h2>{{ t('composeMail') }}</h2>
-                    <n-text depth="3">{{ settings.address }}</n-text>
+                    <h2 class="tw:text-foreground">{{ t('composeMail') }}</h2>
+                    <span class="tw:text-xs tw:font-mono tw:text-muted-foreground tw:break-all">{{ settings.address }}</span>
                     <MailTemplates v-if="templateMailboxId" :key="templateMailboxId" :scope="`mailbox:${templateMailboxId}`"
                         :address="settings.address" v-model="sendMailModel" :disabled="sending"
                         :delete-only="!((balance?.send_balance ?? 0) > 0)" @applied="isPreview = false" />
                 </div>
-            </template>
-            <template #header-extra>
-                <n-tag v-if="(balance?.send_balance ?? 0) > 0" type="success" round :bordered="false">
+                <UiBadge v-if="(balance?.send_balance ?? 0) > 0" variant="success" data-testid="send-balance-badge" class="tw:tabular-nums">
                     {{ t('send_balance') }} · {{ balance?.send_balance }}
-                </n-tag>
-            </template>
+                </UiBadge>
+            </div>
 
-            <n-flex v-if="balanceError" align="center">
-                <n-text type="error" role="alert">{{ balanceError }}</n-text>
-                <n-button size="small" @click="loadSendBalance">{{ t('retryBalance') }}</n-button>
-            </n-flex>
-            <n-spin v-else-if="!balance" size="small" />
-            <div v-else-if="!balance.send_balance || balance.send_balance <= 0">
-                <div class="access-state">
+            <UiAlert v-if="balanceError" variant="destructive">
+                <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+                    <span>{{ balanceError }}</span>
+                    <UiButton size="xs" variant="outline" @click="loadSendBalance">{{ t('retryBalance') }}</UiButton>
+                </div>
+            </UiAlert>
+            <div v-else-if="!balance" class="tw:py-6 tw:flex tw:justify-center">
+                <n-spin size="small" />
+            </div>
+            <div v-else-if="!balance.send_balance || balance.send_balance <= 0" class="tw:space-y-4">
+                <div class="access-state tw:rounded-xl tw:border tw:border-border tw:bg-muted/30 tw:p-4">
                     <div class="access-copy">
-                        <h3>{{ t('balanceUnavailable') }}</h3>
-                        <p v-if="canClaim">{{ t(canBind ? 'bindTip' : 'claimTip') }}</p>
-                        <p v-else-if="balance.send_access_status === 'pending'">{{ t('requestSuccess') }}</p>
-                        <p v-else-if="balance.send_access_status === 'revoked'">{{ t('revokedTip') }}</p>
-                        <p v-else>{{ t('requestAccessTip', { address: settings.address }) }}</p>
+                        <h3 class="tw:text-foreground">{{ t('balanceUnavailable') }}</h3>
+                        <p v-if="canClaim" class="tw:text-muted-foreground">{{ t(canBind ? 'bindTip' : 'claimTip') }}</p>
+                        <p v-else-if="balance.send_access_status === 'pending'" class="tw:text-muted-foreground">{{ t('requestSuccess') }}</p>
+                        <p v-else-if="balance.send_access_status === 'revoked'" class="tw:text-muted-foreground">{{ t('revokedTip') }}</p>
+                        <p v-else class="tw:text-muted-foreground">{{ t('requestAccessTip', { address: settings.address }) }}</p>
                     </div>
-                    <n-flex>
-                        <n-button v-if="canClaim && !canBind" type="primary" @click="goToUserLogin">
+                    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                        <UiButton v-if="canClaim && !canBind" variant="brand" size="sm" @click="goToUserLogin">
                             {{ t('loginForBalance') }}
-                        </n-button>
-                        <n-button v-else-if="canClaim" type="primary" @click="bindForBalance">
+                        </UiButton>
+                        <UiButton v-else-if="canClaim" variant="brand" size="sm" @click="bindForBalance">
                             {{ t('bindForBalance') }}
-                        </n-button>
-                        <n-button type="primary" :secondary="canClaim"
+                        </UiButton>
+                        <UiButton :variant="canClaim ? 'outline' : 'brand'" size="sm"
                             :disabled="balance.send_access_status === 'pending'"
                             @click="requestAccess">
                             {{ balance.send_access_status === 'pending' ? t('pending') : t('requestAccess') }}
-                        </n-button>
-                    </n-flex>
+                        </UiButton>
+                    </div>
                 </div>
                 <div class="admin-contact"><AdminContact /></div>
             </div>
@@ -318,15 +323,12 @@ onMounted(async () => {
                             <n-text id="send-mail-content-label" strong>{{ t('content') }} <span
                                     class="required-mark">*</span></n-text>
                             <div class="editor-controls">
-                                <n-radio-group class="format-options" v-model:value="sendMailModel.contentType"
-                                    size="small" aria-labelledby="send-mail-content-label">
-                                    <n-radio-button v-for="option in contentTypes" :key="option.value"
-                                        :value="option.value" :label="option.label" />
-                                </n-radio-group>
-                                <n-button v-if="sendMailModel.contentType !== 'text'" tertiary size="small"
+                                <UiChoiceRow v-model="sendMailModel.contentType" name="send-mail-content-type" :options="contentTypes"
+                                    :label="t('content')" hide-label class="tw:min-w-0 tw:flex-1" />
+                                <UiButton v-if="sendMailModel.contentType !== 'text'" variant="outline" size="xs"
                                     @click="isPreview = !isPreview">
                                     {{ isPreview ? t('edit') : t('preview') }}
-                                </n-button>
+                                </UiButton>
                             </div>
                         </div>
 
@@ -345,15 +347,15 @@ onMounted(async () => {
                     </div>
 
                     <div class="composer-actions">
-                        <n-text depth="3" class="draft-status">{{ t('draftSaved') }}</n-text>
-                        <n-button type="primary" :loading="sending" :disabled="sending" @click="send">
-                            <template #icon><n-icon :component="SendRound" /></template>
-                            {{ t('send') }}
-                        </n-button>
+                        <span class="draft-status tw:text-muted-foreground">{{ t('draftSaved') }}</span>
+                        <UiButton variant="brand" size="md" :loading="sending" :disabled="sending" @click="send">
+                            <Send class="tw:h-4 tw:w-4 tw:shrink-0" />
+                            <span>{{ t('send') }}</span>
+                        </UiButton>
                     </div>
                 </n-form>
             </template>
-        </n-card>
+        </div>
     </div>
 </template>
 
@@ -413,8 +415,8 @@ onMounted(async () => {
 
 .editor-panel {
     overflow: hidden;
-    border: 1px solid rgba(128, 128, 128, 0.24);
-    border-radius: 3px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
 }
 
 .editor-panel-header {
@@ -424,10 +426,13 @@ onMounted(async () => {
     gap: 16px;
     min-height: 46px;
     padding: 6px 10px 6px 14px;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--muted) 35%, transparent);
 }
 
 .editor-controls {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -435,15 +440,6 @@ onMounted(async () => {
 
 .required-mark {
     color: #d03050;
-}
-
-.format-options {
-    display: flex;
-}
-
-.format-options :deep(.n-radio-button) {
-    min-width: 72px;
-    text-align: center;
 }
 
 .compose-preview {
@@ -522,19 +518,9 @@ onMounted(async () => {
     }
 
     .editor-controls {
-        width: 100%;
+        flex-basis: 100%;
         flex-wrap: wrap;
         justify-content: flex-end;
-    }
-
-    .format-options {
-        max-width: 100%;
-    }
-
-    .format-options :deep(.n-radio-button) {
-        min-width: 0;
-        padding-inline-end: 8px;
-        padding-inline-start: 8px;
     }
 
     .rich-editor :deep(.w-e-toolbar) {

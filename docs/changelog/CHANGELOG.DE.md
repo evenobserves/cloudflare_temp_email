@@ -19,6 +19,12 @@
 
 ### Neue Funktionen
 
+- feat: |UI| Vollständige Migration und Modernisierung aller Admin-Konsolen-Ansichten (Benutzer, Einstellungen, OAuth2, Rollen, Globale Einstellungen, Einlösecodes, Worker-Konfiguration, Telegram, Webhook, KI-Extraktion, IP-Blacklist, Datenbank, Wartung, Erstellen/Stapel, Verfassen, Statistiken und mobiles Menü) auf eigene UI-Komponenten ohne Naive-UI-Tags.
+- feat: |Oberfläche| Öffne die Darstellung über die Kopfzeile oder das Mobilmenü. Die Design-Schaltfläche wechselt zwischen Automatisch, Hell und Dunkel. Auf dem Desktop zeigt die Schaltfläche den gewählten Modus an.
+- feat: |Oberfläche| Modernisierung des Admin-Konsolen-Layouts mit gruppierter Desktop-Seitenleiste und mobilem Menü sowie Neugestaltung von Statistiken, Postfächern, Erstellen/Stapel-Erstellen, Admin-Mails/Gesendet/Verfassen und Absenderzugriff mit themenfähigen Karten, Dialogen und Suchleisten.
+- feat: |UI| Benutzercenter-Seiten (Adressverwaltung, Benutzer-Posteingang/-Gesendet/-Verfassen, Benutzereinstellungen & Passkey-Dialoge, Adresse verknüpfen und OAuth2-Callback) mit themenbewussten Karten, Dialogen und Suchleisten modernisiert.
+- feat: |UI| Startseiten- und Postfach-Unteransichten (E-Mail senden, Postfacheinstellungen, Web Push, Automatische Antwort, S3-Anhänge, Lokale Adressen und Einfachmodus) mit themenbewussten Karten, Dialogen und Steuerelementen modernisiert.
+- feat: |UI| Kern-Mail-Komponenten (Posteingang, Gesendet, Mail-Zusammenfassung, Mail-Renderer und Adressauswahl) mit Theme-Toolbars, Split-Ansichten, Dialogen und Marken-Auswahlhervorhebung modernisiert.
 - feat: |UI| Überarbeitet die Einstiegsansichten (Anmeldung, Adressleiste, Einlösen, Über) mit themenbewussten Karten, saubereren Abständen und responsiven Dialogen.
 - feat: |UI| Überarbeitet Kopfzeile, Fußzeile und Seitenrahmen mit fixierter Navigationsleiste, schnellem Hell/Dunkel-Umschalter und Vollbild-Navigations-Drawer mit dreistufiger Themenauswahl auf Mobilgeräten.
 - feat: |UI| Fügt in den Darstellungseinstellungen die drei Themenmodi Automatisch, Hell und Dunkel sowie 5 integrierte helle und dunkle Farbschemata hinzu.
@@ -38,6 +44,29 @@
 
 ### Fehlerbehebungen
 
+- fix: |Frontend| Unter 1200 px Breite seitliche Werbung ausblenden und auf Tablets bis zu sechs Zeilen der scrollbaren Ankündigung anzeigen.
+- fix: |Frontend| Unter 1440 px Fensterbreite werden seitliche Anzeigen im Adminbereich ausgeblendet, damit Tabellen mehr Platz haben.
+- fix: |Frontend| Ergebnisse und Seitenwechsel bei den Sendeberechtigungen richten sich nach der zuletzt bestätigten Suche. Das Aktionsmenü öffnet sich auf Mobilgeräten beim ersten Tippen.
+- fix: |Frontend| Das Symbol und die Schließen-Schaltfläche der Ankündigung an der ersten Textzeile ausrichten.
+- fix: |Frontend| Die Statusspalten der Sendeberechtigungen bleiben sichtbar und eine erfolglose Suche setzt die Gesamtzahl auf null.
+- fix: |Frontend| Widerrufene Sendeberechtigungen im Adminbereich mit einem grauen Statusetikett anzeigen.
+- fix: |Frontend| Beim Scrollen im Admin-Menü auf dem Desktop bleiben Titel und Umschaltknopf der Seitenleiste sichtbar.
+- fix: |Frontend| Bei wenig Platz in der Desktop-Kopfzeile zuerst die Beschriftungen für Status und Sprache ausblenden, die der Hauptnavigation zuletzt.
+- fix: |Frontend| Die ausgewählte E-Mail verdeckt beim Scrollen nicht mehr die Navigationsleiste.
+- fix: |Frontend| Einzelauswahl an die verfügbare Breite anpassen und in der Verwaltung vorzeitige Umbrüche des Mailfilters sowie das Springen der Seitenleiste beim Menüwechsel verhindern.
+- fix: |Frontend| Auf niedrigen Bildschirmen bleibt die Schaltfläche „Anwenden“ in der Datumsauswahl der Admin-Statistik vollständig erreichbar.
+- fix: |Frontend| Die ersten Sprachoptionen werden im mobilen Menü nicht mehr abgeschnitten.
+- fix: |Frontend| Auf Mobilgeräten öffnen sich empfangene und gesendete Nachrichten direkt unter der Kopfzeile der Website.
+- fix: |Frontend| Das Abzeichen der Admin-Konsole wird auf schmalen Bildschirmen nicht mehr abgeschnitten.
+- fix: |Frontend| Farbschemata übersetzen, den doppelten Tab „Über“ durch die Supportseite ersetzen und `/admin` zur Vermeidung von API-Pfadkonflikten auf `/admin-portal` umleiten.
+- fix: |Frontend| Beim Ändern der Fenstergröße die Seitenzahlen vollständig anzeigen und in Rechts-nach-links-Layouts die Blätterpfeile spiegeln.
+- fix: |Frontend| Scrollen der Seite über den Statistikdiagrammen im Adminbereich erlauben und den Zoom mit Strg + Mausrad beibehalten.
+- fix: |Frontend| Blätterpfeile in einer Zeile fixieren, unter dem Hinweissymbol die volle Breite nutzen und die schwebende Schaltfläche „Nach oben“ entfernen.
+- fix: |E-Mail| Leere Einträge und Leerzeichen um Kommas in `BLACK_LIST` werden ignoriert. Ein Komma am Ende blockiert nicht mehr alle eingehenden E-Mails.
+- fix: |Frontend| Auf schmalen Bildschirmen Passkey-Details und Aktionen ohne horizontales Scrollen anzeigen.
+- fix: |Frontend| Lange Dialogtitel auf schmalen Bildschirmen umbrechen statt abschneiden.
+- fix: |Frontend| Auf Mobilgeräten leere Ordner kennzeichnen und den Tab für die Postfacheinstellungen auch bei 320 px Breite vollständig anzeigen. Gelöschte Postfächer aus der lokalen Liste entfernen.
+- fix: |Frontend| Bei genügend Platz Postfachname und Domain nebeneinander anzeigen, Turnstile zentrieren und die Schaltfläche zum Aktualisieren oben rechts platzieren.
 - fix: |Frontend| Zum Anmeldeformular zurückkehren, wenn kein Postfach mehr erstellt werden kann, und die Tastaturauswahl beim Überfahren deaktivierter Optionen beibehalten.
 - fix: |Frontend| Bei einem erneuten Ladeversuch nach fehlgeschlagenem Nachladen einer Seite bleibt die Ziel-URL erhalten.
 - fix: |Frontend| Das Haupt-Stylesheet bei einem Fehler bis zu dreimal erneut laden, ohne die Seite neu zu laden.
@@ -48,7 +77,7 @@
 - fix: |Telegram| Beim Blockieren oder Entsperren des Bots werden Statusänderungen ohne Nachricht an den Nutzer bestätigt. Das verhindert Webhook-Fehler und erneute Zustellversuche.
 - fix: |E-Mail-Weiterleitung| Schlägt ein Ziel in `FORWARD_ADDRESS_LIST` fehl (etwa weil es nicht verifiziert ist), wird weiterhin an die übrigen Adressen weitergeleitet.
 - fix: |Frontend| Die Sprachauswahl bleibt auch bei eingeblendeter Website-Mitteilung bedienbar.
-- fix: |Frontend| Website-Ankündigungen mit grauem Megafon erscheinen auf Smartphones unten und auf Tablets und Desktops oben rechts.
+- fix: |Frontend| Website-Ankündigungen mit grauem Megafon erscheinen bei einer Fensterbreite unter 768 px unten und ab 768 px oben rechts.
 - fix: |Frontend| Lange, von der KI extrahierte Linktexte und URLs werden in der mobilen Mailansicht umgebrochen.
 - fix: |Frontend| Wenn ein Frontend-Modul nach der Bereitstellung nicht geladen werden kann, wird der Ladevorgang 1, 3 und 8 Sekunden nach dem ersten Fehler erneut versucht, höchstens dreimal pro Minute.
 - fix: |Frontend| Cloudflare Pages gibt für fehlende Dateien unter `/assets/` HTTP 404 zurück.

@@ -7,6 +7,8 @@ import UiDialog from '../UiDialog.vue'
 import UiEmpty from '../UiEmpty.vue'
 import UiInput from '../UiInput.vue'
 import UiSelect from '../UiSelect.vue'
+import UiStringList from '../UiStringList.vue'
+import UiSwitch from '../UiSwitch.vue'
 import UiTabs from '../UiTabs.vue'
 
 describe('UI primitives', () => {
@@ -221,10 +223,197 @@ describe('UI primitives', () => {
     expect(dialog).not.toBeNull()
     expect(dialog.contains(document.activeElement)).toBe(true)
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    const underlyingEscape = vi.fn()
+    window.addEventListener('keydown', underlyingEscape)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }))
     await nextTick()
     expect(open.value).toBe(false)
+    expect(underlyingEscape).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(trigger)
+    window.removeEventListener('keydown', underlyingEscape)
     trigger.remove()
+  })
+
+  it('toggles UiSwitch and exposes role=switch with aria-checked', async () => {
+    const enabled = ref(false)
+    const root = mountComponent(() =>
+      h(UiSwitch, {
+        modelValue: enabled.value,
+        'onUpdate:modelValue': (v: boolean) => { enabled.value = v },
+      }, () => 'Auto Refresh'),
+    )
+    const sw = root.querySelector('[role="switch"]') as HTMLButtonElement
+    expect(sw).not.toBeNull()
+    expect(sw.getAttribute('aria-checked')).toBe('false')
+    expect(sw.textContent).toContain('Auto Refresh')
+    sw.click()
+    await nextTick()
+    expect(enabled.value).toBe(true)
+    expect(sw.getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('supports clearable, size=sm, and prefix slot on UiInput', async () => {
+    const val = ref('hello')
+    const root = mountComponent(() =>
+      h(UiInput, {
+        modelValue: val.value,
+        'onUpdate:modelValue': (v: string) => { val.value = v },
+        size: 'sm',
+        clearable: true,
+      }, { prefix: () => h('span', { class: 'test-prefix' }, 'Q') }),
+    )
+    expect(root.querySelector('.test-prefix')).not.toBeNull()
+    const input = root.querySelector('input') as HTMLInputElement
+    const clearBtn = root.querySelector('button[aria-label="Clear"]') as HTMLButtonElement
+    expect(clearBtn).not.toBeNull()
+    clearBtn.focus()
+    clearBtn.click()
+    await nextTick()
+    expect(val.value).toBe('')
+    expect(root.querySelector('button[aria-label="Clear"]')).toBeNull()
+    expect(document.activeElement).toBe(input)
+
+    // IME composition should defer model updates until compositionend
+    input.dispatchEvent(new Event('compositionstart'))
+    input.value = 'zhong'
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(val.value).toBe('')
+    input.value = '中'
+    input.dispatchEvent(new Event('compositionend'))
+    await nextTick()
+    expect(val.value).toBe('中')
+  })
+
+  it('stacks UiDialog above existing body overlays below toast layer and applies custom width class', async () => {
+    const drawerOverlay = document.createElement('div')
+    drawerOverlay.style.zIndex = '2001'
+    document.body.appendChild(drawerOverlay)
+    const toastOverlay = document.createElement('div')
+    toastOverlay.style.zIndex = '5000'
+    document.body.appendChild(toastOverlay)
+
+    const open = ref(true)
+    mountComponent(() =>
+      h(UiDialog, {
+        show: open.value,
+        'onUpdate:show': (v: boolean) => { open.value = v },
+        title: 'Attachments',
+        class: 'tw:max-w-[480px]',
+      }, () => 'Attachment list'),
+    )
+    await nextTick()
+    const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement
+    expect(dialog).not.toBeNull()
+    expect(Number(dialog.style.zIndex)).toBe(2002)
+    const panel = dialog.firstElementChild as HTMLElement
+    expect(panel.className).toContain('tw:max-w-[480px]')
+    expect(panel.className).not.toContain('tw:max-w-[460px]')
+    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.documentElement.style.overflow).toBe('hidden')
+
+    open.value = false
+    await nextTick()
+    expect(document.body.style.overflow).toBe('')
+    expect(document.documentElement.style.overflow).toBe('')
+
+    drawerOverlay.remove()
+    toastOverlay.remove()
+  })
+
+  it('focuses inline edit input and commits edits on blur in UiStringList', async () => {
+    const items = ref(['alice@example.com', 'bob@example.com'])
+    const root = mountComponent(() =>
+      h(UiStringList, {
+        modelValue: items.value,
+        'onUpdate:modelValue': (v: string[]) => { items.value = v },
+      }),
+    )
+
+    const editButtons = root.querySelectorAll('button[aria-label="Edit"]')
+    expect(editButtons).toHaveLength(2)
+    ;(editButtons[0] as HTMLButtonElement).click()
+    await nextTick()
+
+    const editInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    expect(editInput).not.toBeNull()
+    expect(document.activeElement).toBe(editInput)
+
+    editInput.value = 'updated@example.com'
+    editInput.dispatchEvent(new Event('input'))
+    editInput.dispatchEvent(new Event('blur'))
+    await nextTick()
+
+    expect(items.value).toEqual(['updated@example.com', 'bob@example.com'])
+  })
+
+  it('ignores Enter during IME composition for Add and Edit in UiStringList, and submits on normal Enter', async () => {
+    const items = ref(['alice@example.com'])
+    const root = mountComponent(() =>
+      h(UiStringList, {
+        modelValue: items.value,
+        'onUpdate:modelValue': (v: string[]) => { items.value = v },
+      }),
+    )
+
+    // Add flow: IME Enter must not submit prefix; normal Enter submits
+    const addBtn = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.includes('Add')) as HTMLButtonElement
+    addBtn.click()
+    await nextTick()
+    const addInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    addInput.value = 'zhong'
+    addInput.dispatchEvent(new Event('input'))
+    addInput.dispatchEvent(new Event('compositionstart'))
+    addInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['alice@example.com'])
+    expect(root.querySelector('input[type="text"]')).toBe(addInput)
+
+    addInput.value = '中文.com'
+    addInput.dispatchEvent(new Event('input'))
+    addInput.dispatchEvent(new Event('compositionend'))
+    addInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: false, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['alice@example.com', '中文.com'])
+
+    // Edit flow: IME Enter must not submit prefix or close edit input; normal Enter commits
+    const editBtn = root.querySelector('button[aria-label="Edit"]') as HTMLButtonElement
+    editBtn.click()
+    await nextTick()
+    const editInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    editInput.value = 'xin'
+    editInput.dispatchEvent(new Event('input'))
+    editInput.dispatchEvent(new Event('compositionstart'))
+    editInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['alice@example.com', '中文.com'])
+    expect(root.querySelector('input[type="text"]')).toBe(editInput)
+
+    editInput.value = '新地址.com'
+    editInput.dispatchEvent(new Event('input'))
+    editInput.dispatchEvent(new Event('compositionend'))
+    editInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: false, bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['新地址.com', '中文.com'])
+    expect(root.querySelector('input[type="text"]')).toBeNull()
+  })
+
+  it('handles null modelValue in UiStringList without throwing when adding the first item', async () => {
+    const items = ref<string[] | null>(null)
+    const root = mountComponent(() =>
+      h(UiStringList, {
+        modelValue: items.value as unknown as string[],
+        'onUpdate:modelValue': (v: string[]) => { items.value = v },
+      }),
+    )
+    const addBtn = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.includes('Add')) as HTMLButtonElement
+    addBtn.click()
+    await nextTick()
+    const addInput = root.querySelector('input[type="text"]') as HTMLInputElement
+    addInput.value = 'first.example.com'
+    addInput.dispatchEvent(new Event('input'))
+    addInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(items.value).toEqual(['first.example.com'])
   })
 })
